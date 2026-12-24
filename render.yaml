@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: cloud-link-resolver
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: HOST=0.0.0.0 PORT=8899 python3 server.py
+    healthCheckPath: /api/status
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: 8899
