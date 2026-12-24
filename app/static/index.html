@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>云链解析 · 直链下载助手</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div id="lock" class="lock hidden">
+  <div class="card">
+    <h2>需要访问口令</h2>
+    <p class="muted">服务已开启口令保护</p>
+    <input id="lock-pwd" type="password" placeholder="输入访问口令">
+    <button id="lock-btn" class="btn primary block">进入</button>
+    <div id="lock-err" class="err"></div>
+  </div>
+</div>
+
+<header class="top">
+  <div>
+    <div class="brand">云链解析</div>
+    <div class="sub">把远方的光，收进本地</div>
+  </div>
+  <button class="icon-btn" id="btn-settings" title="设置">⚙</button>
+</header>
+
+<main>
+<section id="view-home" class="view">
+  <div class="platforms" id="platforms"></div>
+
+  <div class="card paste-card">
+    <div class="row-between">
+      <label for="url-input" class="label">粘贴链接</label>
+      <span class="badge ghost" id="detect-badge">自动识别</span>
+    </div>
+    <textarea id="url-input" rows="3" placeholder="粘贴夸克 / UC / 迅雷 / 百度网盘分享链接，或整段分享文案（含提取码）"></textarea>
+    <div class="row gap">
+      <button class="btn soft" id="btn-clipboard">从剪贴板粘贴</button>
+      <button class="btn primary grow" id="btn-parse">解析直链</button>
+    </div>
+    <div class="row gap mt8 hidden" id="pwd-row">
+      <input id="pwd-input" placeholder="提取码（可选）">
+    </div>
+    <div id="msg" class="msg hidden"></div>
+  </div>
+
+  <div id="result" class="hidden"></div>
+
+  <div class="section-head">
+    <h3>我的资源</h3>
+    <button class="link-btn" id="btn-clear-history">清空</button>
+  </div>
+  <p class="muted small">解析过的资源会自动记在这里，直链过期后点一下即可重新解析。</p>
+  <div id="history" class="history"></div>
+</section>
+
+<section id="view-cred" class="view hidden">
+  <div class="section-head"><h3>平台凭证</h3></div>
+  <p class="muted small">用手机验证码或内嵌官方登录页登录，不用 F12 找 Cookie。凭证只保存在本机数据库，不会上传到任何第三方。夸克/UC 小文件免登录；百度取直链需登录；迅雷取直链需登录。</p>
+
+  <div class="card">
+    <details id="sms-box" open>
+      <summary class="label" style="cursor:pointer">手机验证码登录 <span class="badge ghost">四家全支持</span></summary>
+      <p class="muted small" style="margin:10px 0">百度 / 迅雷：填手机号收验证码。夸克 / UC：打开内嵌官方登录页，选「短信验证码」并完成滑块，登录后自动保存。</p>
+      <div class="pick-row" id="sms-btns">
+        <button class="btn soft sm" data-sms="baidu">百度网盘</button>
+        <button class="btn soft sm" data-sms="xunlei">迅雷网盘</button>
+        <button class="btn soft sm" data-sms="quark">夸克网盘</button>
+        <button class="btn soft sm" data-sms="uc">UC 网盘</button>
+      </div>
+      <div id="sms-direct" class="mt8">
+        <input id="sms-phone" inputmode="numeric" placeholder="11 位手机号">
+        <div class="row gap mt8">
+          <button class="btn soft sm" id="sms-send">获取验证码</button>
+          <input id="sms-code" inputmode="numeric" maxlength="6" placeholder="6 位验证码" class="grow">
+        </div>
+        <div class="actions"><button class="btn primary sm" id="sms-login">登录<span id="sms-pname">迅雷</span></button></div>
+      </div>
+      <div id="sms-web" class="mt8 hidden">
+        <div class="actions"><button class="btn primary sm" id="sms-web-open">打开官方登录页</button></div>
+      </div>
+      <div id="sms-msg" class="err"></div>
+    </details>
+  </div>
+
+  <div id="wl-modal" class="wl-modal hidden">
+    <div class="wl-head"><strong id="wl-title">官方登录页</strong><button class="btn sm" id="wl-close">关闭</button></div>
+    <iframe id="wl-frame" title="官方登录页"></iframe>
+  </div>
+
+  <div class="section-head"><h3>手动填写（备用）</h3></div>
+  <p class="muted small">短信登录失败时可在下方手工粘贴凭证；留空则不修改已保存的值。</p>
+  <div id="cred-list"></div>
+</section>
+
+<section id="view-settings" class="view hidden">
+  <div class="section-head"><h3>设置与用法</h3></div>
+  <div class="card">
+    <h4>使用方法</h4>
+    <ol class="steps">
+      <li>在夸克 / UC / 迅雷 / 百度网盘 App 里点「分享 → 复制链接」，整段文案直接粘贴也可以。</li>
+      <li>点「解析直链」，自动识别平台并列出文件与真实下载地址。</li>
+      <li>点「下载」走本机转发（自动补 Cookie / UA / Referer），或「复制直链」粘贴到 ADM / 1DM / IDM / aria2。</li>
+      <li>手机浏览器菜单里选「添加到主屏幕」，即可像 App 一样打开。</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h4>接口</h4>
+    <p class="muted small"><code>POST /api/parse {url, pwd?}</code> · <code>POST /api/list</code> · <code>POST /api/direct</code> · <code>GET /dl/&lt;id&gt;/&lt;idx&gt;</code></p>
+  </div>
+  <div class="card">
+    <h4>服务信息</h4>
+    <p class="muted small" id="server-info"></p>
+  </div>
+</section>
+</main>
+
+<nav class="bottom">
+  <button class="nav-item active" data-view="home"><span>⌘</span><em>解析</em></button>
+  <button class="nav-item" data-view="cred"><span>◉</span><em>凭证</em></button>
+  <button class="nav-item" data-view="settings"><span>☰</span><em>我的</em></button>
+</nav>
+
+<div id="toast" class="toast"></div>
+<script src="/app.js"></script>
+</body>
+</html>
