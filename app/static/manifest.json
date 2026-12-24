@@ -1,0 +1,20 @@
+{
+  "name": "云链解析 · 直链下载助手",
+  "short_name": "云链解析",
+  "description": "夸克 / UC / 迅雷 / 百度网盘分享链接直链解析",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f1117",
+  "theme_color": "#0f1117",
+  "icons": [],
+  "share_target": {
+    "action": "/",
+    "method": "GET",
+    "enctype": "application/x-www-form-urlencoded",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  }
+}
