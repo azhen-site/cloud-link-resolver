@@ -28,8 +28,8 @@ from parsers.smslogin import baidu_sms_login, baidu_sms_send, ticket_to_creds
 from parsers.xunlei import xunlei
 
 ROOT = Path(__file__).resolve().parent
-DATA = ROOT / "data"
-DATA.mkdir(exist_ok=True)
+DATA = Path(os.environ.get("DATA_DIR") or (ROOT / "data"))
+DATA.mkdir(parents=True, exist_ok=True)
 DB = DATA / "app.db"
 
 ADAPTERS = {"quark": quark, "uc": uc, "xunlei": xunlei, "baidu": baidu}
